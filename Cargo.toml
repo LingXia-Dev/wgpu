@@ -80,9 +80,11 @@ repository = "https://github.com/gfx-rs/wgpu"
 version = "31.0.1"
 
 [workspace.dependencies]
-naga = { version = "31.0.0", path = "./naga" }
+# LingXia patch branch: wgpu-hal's sibling crates come from crates.io, so a
+# [patch.crates-io] on wgpu-hal alone does not duplicate their types.
+naga = { version = "31.0.0" }
 naga-test = { path = "./naga-test" }
-naga-types = { version = "31.0.0", path = "./naga-types" }
+naga-types = { version = "31.0.0" }
 wgpu = { version = "31.0.0", path = "./wgpu", default-features = false, features = [
     "std",
     "serde",
@@ -99,10 +101,10 @@ wgpu-core = { version = "31.0.0", path = "./wgpu-core", default-features = false
 wgpu-core-remote = { version = "31.0.0", path = "./wgpu-core-remote" }
 wgpu-core-remote-types = { version = "31.0.0", path = "./wgpu-core-remote-types" }
 wgpu-hal = { version = "31.0.0", path = "./wgpu-hal", default-features = false }
-wgpu-naga-bridge = { version = "31.0.0", path = "./wgpu-naga-bridge" }
-wgpu-sync = { version = "31.0.0", path = "./wgpu-sync", default-features = false }
+wgpu-naga-bridge = { version = "31.0.0" }
+wgpu-sync = { version = "31.0.0", default-features = false }
 wgpu-test = { version = "31.0.0", path = "./tests" }
-wgpu-types = { version = "31.0.0", path = "./wgpu-types", default-features = false }
+wgpu-types = { version = "31.0.0", default-features = false }
 
 # These _cannot_ have a version specified. If it does, crates.io will look
 # for a version of the package on crates when we publish naga. Path dependencies
