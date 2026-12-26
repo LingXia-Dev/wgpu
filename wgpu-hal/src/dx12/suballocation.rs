@@ -27,8 +27,9 @@ enum AllocationInner {
     /// suballocated heap. We store an approximate size, so we can manage our counters
     /// correctly.
     ///
-    /// This is only used for Intel Xe drivers, which have a bug that
-    /// prevents suballocation from working correctly.
+    /// This is used for everything on Intel Xe, whose drivers have a bug that
+    /// prevents suballocation from working correctly, and for textures on every
+    /// Intel GPU.
     Committed { size: u64 },
 }
 
@@ -207,7 +208,8 @@ impl<'a> DeviceAllocationContext<'a> {
         let allocation_info =
             self.error_if_would_oom_on_resource_allocation(&raw_desc, location)?;
 
-        let (resource, allocation) = if self.shared.private_caps.suballocation_supported {
+        let caps = &self.shared.private_caps;
+        let (resource, allocation) = if caps.suballocation_supported && !caps.zeroed_textures {
             self.create_placed_texture(desc, raw_desc, allocation_info, location)?
         } else {
             self.create_committed_texture(desc, raw_desc)?
@@ -474,7 +476,9 @@ impl<'a> DeviceAllocationContext<'a> {
         unsafe {
             self.raw.CreateCommittedResource(
                 &heap_properties,
-                if self.shared.private_caps.heap_create_not_zeroed {
+                if self.shared.private_caps.heap_create_not_zeroed
+                    && !self.shared.private_caps.zeroed_textures
+                {
                     Direct3D12::D3D12_HEAP_FLAG_CREATE_NOT_ZEROED
                 } else {
                     Direct3D12::D3D12_HEAP_FLAG_NONE

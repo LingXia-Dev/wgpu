@@ -543,6 +543,9 @@ impl super::Adapter {
             casting_fully_typed_format_supported,
             // See https://github.com/gfx-rs/wgpu/issues/3552
             suballocation_supported: !info.name.contains("Iris(R) Xe"),
+            // Intel drivers leave blocks of texels that are all zero unwritten, so that what the
+            // memory held before shows. See https://github.com/gfx-rs/wgpu/issues/10651
+            zeroed_textures: info.vendor == 0x8086,
             shader_model,
             max_sampler_descriptor_heap_size,
             unrestricted_buffer_texture_copy_pitch_supported,
